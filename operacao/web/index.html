@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <title>Operação Assistida</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">Saúde da aplicação</p><h1>Operação Assistida</h1><p>Acompanhe um deploy, revise o pré-alerta e confirme a recuperação.</p></header>
+    <section id="login">
+      <h2>Abrir painel local</h2>
+      <form id="connect">
+        <label>Token do operador<input id="token" type="password" required autocomplete="off"></label>
+        <button>Conectar</button>
+      </form>
+    </section>
+    <section id="controls" hidden>
+      <h2>Monitor de homologação</h2>
+      <form id="start">
+        <label>Modo de redação<select id="mode"><option value="demo">Demonstração</option><option value="qwen">Qwen local</option></select></label>
+        <button>Iniciar monitoramento</button>
+      </form>
+      <form id="resume">
+        <label>ID do monitor<input id="run-id" required placeholder="ID da execução"></label>
+        <button class="secondary">Abrir monitor</button>
+        <button id="stop" class="secondary" type="button" disabled>Encerrar monitor</button>
+      </form>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <section id="tracking" hidden aria-labelledby="tracking-title">
+      <div class="headline"><h2 id="tracking-title">Acompanhamento</h2><span id="status" class="badge" role="status"></span></div>
+      <dl id="deployment"></dl>
+      <article id="notice" hidden aria-labelledby="notice-title">
+        <h3 id="notice-title">Alerta para revisão</h3>
+        <p id="source"></p><blockquote id="message"></blockquote>
+        <p id="deadline"></p>
+        <button id="approve">Aprovar alerta</button>
+        <button id="reject" class="secondary">Recusar alerta</button>
+      </article>
+      <h3>Janelas de monitoramento</h3>
+      <ol id="history"></ol>
+    </section>
+  </main>
+</body>
+</html>
