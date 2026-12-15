@@ -1,0 +1,6 @@
+{
+  "name": "operacao-assistida-e2e",
+  "private": true,
+  "scripts": { "test:e2e": "node --env-file=.env --test tests/pilot.e2e.mjs" },
+  "devDependencies": { "playwright": "1.66.0" }
+}

@@ -1,0 +1,30 @@
+[project]
+name = "operacao-assistida"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi==0.115.12",
+  "httpx==0.28.1",
+  "genai-prices==0.0.48",
+  "nexus-rpc==1.1.0",
+  "openai==2.54.0",
+  "pydantic==2.11.7",
+  "pydantic-ai-slim[openai]==1.60.0",
+  "temporalio==1.14.0",
+  "uvicorn==0.34.3",
+]
+
+[dependency-groups]
+dev = ["pytest==8.4.1", "pytest-asyncio==1.1.0", "ruff==0.12.5"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["integration: executes a local Temporal workflow"]
+
+[tool.ruff]
+target-version = "py312"

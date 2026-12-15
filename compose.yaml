@@ -1,0 +1,70 @@
+x-app: &app
+  build: .
+  image: operacao-assistida:local
+  init: true
+  depends_on:
+    temporal:
+      condition: service_healthy
+
+services:
+  temporal:
+    image: temporalio/temporal:1.10.2
+    command: [server, start-dev, --ip, "0.0.0.0", --db-filename, /home/temporal/temporal.db]
+    ports:
+      - "127.0.0.1:${TEMPORAL_PORT:-7236}:7233"
+      - "127.0.0.1:${TEMPORAL_UI_PORT:-8236}:8233"
+    volumes:
+      - temporal-data:/home/temporal
+    healthcheck:
+      test: [CMD, temporal, operator, cluster, health, --address, "127.0.0.1:7233"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    command: [uvicorn, operacao.api:app, --host, "0.0.0.0", --port, "8000"]
+    ports:
+      - "127.0.0.1:${WEB_PORT:-13003}:8000"
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      OPERATOR_TOKEN: "${OPERATOR_TOKEN:?configure OPERATOR_TOKEN no .env}"
+      SENTINELA_TOKEN: "${SENTINELA_TOKEN:?configure SENTINELA_TOKEN no .env}"
+      QWEN_MODEL: "${QWEN_MODEL:-}"
+    healthcheck:
+      test: [CMD, python, -c, 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8000/health", timeout=2).close()']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: [python, -m, operacao.worker]
+    restart: on-failure
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434/v1}"
+      QWEN_MODEL: "${QWEN_MODEL:-}"
+
+  sentinela-db:
+    profiles: [sentinela]
+    image: pgvector/pgvector:pg17
+    ports:
+      - "127.0.0.1:${SENTINELA_DB_PORT:-56473}:5432"
+    environment:
+      POSTGRES_DB: sentinela
+      POSTGRES_USER: sentinela
+      POSTGRES_PASSWORD: sentinela_local
+    volumes:
+      - sentinela-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, sentinela, -d, sentinela]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  temporal-data:
+  sentinela-data:
